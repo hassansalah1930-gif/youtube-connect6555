@@ -1,0 +1,47 @@
+<%- include('partials/head', {title}) %>
+<%- include('partials/nav') %>
+<%- include('partials/sidebar') %>
+<div class="page-shell"><main>
+  <div class="page-head">
+    <div><h1>اكتشف القنوات</h1><p>تعرّف على صناع المحتوى واعثر على قنوات تناسب اهتماماتك.</p></div>
+    <span class="count-pill"><%= formatCount(counts.total) %> قناة معتمدة</span>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon"><i class="bi bi-collection-play"></i></div><div><strong><%= formatCount(counts.total) %></strong><span>إجمالي القنوات المعتمدة</span></div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="bi bi-youtube"></i></div><div><strong><%= formatCount(counts.youtube) %></strong><span>قنوات YouTube</span></div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="bi bi-tiktok"></i></div><div><strong><%= formatCount(counts.tiktok) %></strong><span>حسابات TikTok</span></div></div>
+  </div>
+  <div class="chips">
+    <a class="chip <%= !platform && !category ? 'active' : '' %>" href="/">الكل</a>
+    <a class="chip <%= platform === 'youtube' ? 'active' : '' %>" href="/?platform=youtube"><i class="bi bi-youtube"></i> YouTube</a>
+    <a class="chip <%= platform === 'tiktok' ? 'active' : '' %>" href="/?platform=tiktok"><i class="bi bi-tiktok"></i> TikTok</a>
+    <% categories.forEach((item) => { %><a class="chip <%= category === item ? 'active' : '' %>" href="/?category=<%= encodeURIComponent(item) %><%= platform ? '&platform='+platform : '' %>"><%= item %></a><% }) %>
+  </div>
+  <form class="filter-bar" action="/" method="get">
+    <input type="hidden" name="q" value="<%= q %>">
+    <select class="form-select" name="platform" aria-label="المنصة"><option value="">كل المنصات</option><option value="youtube" <%= platform === 'youtube' ? 'selected' : '' %>>YouTube</option><option value="tiktok" <%= platform === 'tiktok' ? 'selected' : '' %>>TikTok</option></select>
+    <select class="form-select" name="category" aria-label="المجال"><option value="">كل المجالات</option><% categories.forEach((item) => { %><option value="<%= item %>" <%= category === item ? 'selected' : '' %>><%= item %></option><% }) %></select>
+    <button class="secondary-btn" type="submit">تطبيق التصفية</button>
+    <% if (q || platform || category) { %><a class="login-link" href="/">مسح الفلاتر</a><% } %>
+  </form>
+  <% if (channels.length) { %>
+    <div class="channel-grid">
+      <% channels.forEach((channel) => { const color = ['','banner-purple','banner-green','banner-orange','banner-pink','banner-dark'][channel.id % 6]; const avatar = ['','a-purple','a-green','a-orange','a-pink','a-dark'][channel.id % 6]; %>
+        <article class="channel-card">
+          <div class="banner <%= color %>"></div>
+          <div class="card-body">
+            <div class="avatar <%= avatar %>"><%= initial(channel.name) %></div>
+            <h2 class="channel-title"><%= channel.name %></h2>
+            <div class="channel-meta"><span class="platform-tag"><i class="bi <%= channel.platform === 'youtube' ? 'bi-youtube' : 'bi-tiktok' %>"></i><%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %></span><span><%= formatCount(channel.followers) %> متابع</span></div>
+            <p class="channel-desc"><%= channel.description %></p>
+            <div class="card-foot"><span class="topic"><%= channel.category %></span><a class="details-btn" href="/channels/<%= channel.id %>">عرض القناة <i class="bi bi-arrow-left"></i></a></div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state"><i class="bi bi-collection-play"></i><h3>لا توجد قنوات مطابقة حتى الآن</h3><p>جرّب تغيير كلمات البحث أو إزالة بعض الفلاتر، أو أضف قناتك لتظهر بعد اعتمادها.</p><% if (user) { %><a class="btn-add" href="/channels/new">أضف قناتك</a><% } else { %><a class="btn-add" href="/register">أنشئ حسابًا وأضف قناتك</a><% } %></div>
+  <% } %>
+  <div class="side-note mt-4">ملاحظة: ظهور القناة في وصلة لا يعني ضمان الاشتراك أو المتابعة. يمكن للزائر الاطلاع على معلومات القناة ثم زيارة الحساب الأصلي واتخاذ قراره بنفسه.</div>
+</main></div>
+<%- include('partials/foot') %>

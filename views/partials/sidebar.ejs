@@ -1,0 +1,23 @@
+<aside class="sidebar">
+  <a class="side-item <%= currentPath === '/' ? 'active' : '' %>" href="/"><i class="bi bi-house-door"></i><span>الرئيسية</span></a>
+  <a class="side-item" href="/?platform=youtube"><i class="bi bi-youtube youtube-icon"></i><span>قنوات YouTube</span></a>
+  <a class="side-item" href="/?platform=tiktok"><i class="bi bi-tiktok"></i><span>حسابات TikTok</span></a>
+  <div class="side-divider"></div>
+  <% if (user) { %>
+    <div class="side-caption">مساحتك</div>
+    <a class="side-item <%= currentPath.startsWith('/my-channels') ? 'active' : '' %>" href="/my-channels"><i class="bi bi-collection"></i><span>قنواتي</span></a>
+    <a class="side-item <%= currentPath.startsWith('/channels/new') ? 'active' : '' %>" href="/channels/new"><i class="bi bi-plus-circle"></i><span>إضافة قناة</span></a>
+    <% if (user.role === 'admin') { %>
+      <div class="side-divider"></div>
+      <div class="side-caption">الإدارة</div>
+      <a class="side-item <%= currentPath.startsWith('/admin') ? 'active' : '' %>" href="/admin"><i class="bi bi-shield-check"></i><span>لوحة الإدارة</span></a>
+    <% } %>
+  <% } else { %>
+    <div class="side-divider"></div>
+    <div class="side-note">أنشئ حسابًا مجانيًا وأضف قناتك ليتم مراجعتها قبل ظهورها للجميع.</div>
+    <a class="side-item" href="/register"><i class="bi bi-person-plus"></i><span>إنشاء حساب</span></a>
+  <% } %>
+  <div class="side-divider"></div>
+  <div class="side-note">وصلة دليل لاكتشاف صناع المحتوى والتواصل والتعاون بينهم. الاشتراك في القنوات قرار مستقل للمستخدم.</div>
+  <div class="side-copy">© <%= new Date().getFullYear() %> WASLA</div>
+</aside>

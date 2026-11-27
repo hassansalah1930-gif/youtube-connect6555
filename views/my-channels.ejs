@@ -1,0 +1,26 @@
+<%- include('partials/head', {title}) %>
+<%- include('partials/nav') %>
+<%- include('partials/sidebar') %>
+<div class="page-shell"><main>
+  <div class="page-head"><div><h1>قنواتي</h1><p>تابع حالة القنوات التي أضفتها إلى وصلة.</p></div><a class="btn-add" href="/channels/new"><i class="bi bi-plus-lg"></i> إضافة قناة</a></div>
+  <% if (channels.length) { %>
+    <div class="panel">
+      <div class="table-responsive"><table class="data-table">
+        <thead><tr><th>القناة</th><th>المنصة</th><th>المجال</th><th>الحالة</th><th>ملاحظات الإدارة</th><th>الإجراء</th></tr></thead>
+        <tbody><% channels.forEach((channel) => { %>
+          <tr>
+            <td><strong><%= channel.name %></strong><div class="text-secondary small"><%= formatCount(channel.followers) %> متابع</div></td>
+            <td><%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %></td>
+            <td><%= channel.category %></td>
+            <td><span class="status status-<%= channel.status %>"><%= channel.status === 'pending' ? 'قيد المراجعة' : channel.status === 'approved' ? 'معتمدة' : 'مرفوضة' %></span></td>
+            <td><%= channel.admin_note || '—' %></td>
+            <td><% if (channel.status === 'approved') { %><a class="details-btn" href="/channels/<%= channel.id %>">عرض</a><% } else { %><span class="text-secondary">—</span><% } %></td>
+          </tr>
+        <% }) %></tbody>
+      </table></div>
+    </div>
+  <% } else { %>
+    <div class="empty-state"><i class="bi bi-collection-plus"></i><h3>لم تضف أي قناة بعد</h3><p>أضف رابط قناتك ومعلوماتها، وسيراجعها فريق الإدارة قبل نشرها.</p><a class="btn-add" href="/channels/new">إضافة أول قناة</a></div>
+  <% } %>
+</main></div>
+<%- include('partials/foot') %>

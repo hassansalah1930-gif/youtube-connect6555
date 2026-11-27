@@ -1,0 +1,13 @@
+<%- include('partials/head', {title}) %>
+<%- include('partials/nav') %>
+<div class="auth-shell"><div class="auth-card">
+  <div class="auth-logo"><i class="bi bi-play-fill"></i></div><h1>مرحبًا بعودتك</h1><p>سجّل الدخول لإدارة قنواتك ومتابعة طلبات المراجعة.</p>
+  <form method="post" action="/login">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="mb-3"><label class="form-label">البريد الإلكتروني</label><input class="form-control" type="email" name="email" maxlength="120" required autocomplete="username" placeholder="name@example.com"></div>
+    <div class="mb-3"><label class="form-label">كلمة المرور</label><input class="form-control" type="password" name="password" maxlength="100" required autocomplete="current-password" placeholder="كلمة المرور"></div>
+    <button class="primary-btn w-100" type="submit">تسجيل الدخول</button>
+  </form>
+  <div class="text-center mt-3" style="font-size:11px;color:#777">ليس لديك حساب؟ <a class="fw-bold" href="/register">إنشاء حساب جديد</a></div>
+</div></div>
+<%- include('partials/foot') %>

@@ -1,0 +1,24 @@
+<%- include('partials/head', {title}) %>
+<%- include('partials/nav') %>
+<%- include('partials/sidebar') %>
+<div class="page-shell"><main>
+  <div class="detail-wrap">
+    <div class="detail-banner"></div>
+    <div class="detail-profile">
+      <div class="avatar"><%= initial(channel.name) %></div>
+      <div><h1 class="detail-name"><%= channel.name %></h1><div class="detail-meta"><i class="bi <%= channel.platform === 'youtube' ? 'bi-youtube' : 'bi-tiktok' %>"></i> <%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %> · <%= formatCount(channel.followers) %> متابع · <%= channel.category %></div></div>
+    </div>
+    <div class="detail-content">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3"><h2 class="panel-title mb-0">عن القناة</h2><span class="status status-approved"><i class="bi bi-patch-check-fill"></i> قناة معتمدة</span></div>
+      <p class="detail-description"><%= channel.description %></p>
+      <div class="row g-3 my-3">
+        <div class="col-sm-6"><div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div><strong><%= formatCount(channel.followers) %></strong><span>عدد المتابعين المعلن</span></div></div></div>
+        <div class="col-sm-6"><div class="stat-card"><div class="stat-icon"><i class="bi bi-grid"></i></div><div><strong><%= channel.category %></strong><span>مجال المحتوى</span></div></div></div>
+      </div>
+      <a class="outbound-btn" href="<%= channel.url %>" target="_blank" rel="noopener noreferrer nofollow"><i class="bi bi-box-arrow-up-left"></i> زيارة القناة على <%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %></a>
+      <a class="secondary-btn d-inline-block me-2 mt-2" href="/"><i class="bi bi-arrow-right"></i> العودة للقنوات</a>
+      <p class="form-text mt-3 mb-0">سيتم فتح الرابط الأصلي في نافذة جديدة. قرار الاشتراك أو المتابعة يعود إليك.</p>
+    </div>
+  </div>
+</main></div>
+<%- include('partials/foot') %>

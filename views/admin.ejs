@@ -1,0 +1,31 @@
+<%- include('partials/head', {title}) %>
+<%- include('partials/nav') %>
+<%- include('partials/sidebar') %>
+<div class="page-shell"><main>
+  <div class="page-head"><div><h1>لوحة إدارة وصلة</h1><p>راجع طلبات إضافة القنوات وقرر اعتمادها أو رفضها.</p></div><span class="count-pill">صلاحية مدير</span></div>
+  <div class="admin-grid">
+    <div class="admin-stat"><strong><%= formatCount(stats.users) %></strong><span>المستخدمون</span></div>
+    <div class="admin-stat"><strong><%= formatCount(stats.approved) %></strong><span>قنوات معتمدة</span></div>
+    <div class="admin-stat"><strong><%= formatCount(stats.pending) %></strong><span>طلبات معلقة</span></div>
+    <div class="admin-stat"><strong><%= formatCount(stats.rejected) %></strong><span>طلبات مرفوضة</span></div>
+  </div>
+  <div class="panel"><h2 class="panel-title">طلبات القنوات الجديدة</h2><p class="panel-sub">القنوات المعلقة لا تظهر في الصفحة الرئيسية قبل الضغط على اعتماد.</p>
+    <% if (pending.length) { %>
+      <% pending.forEach((channel) => { %>
+        <article class="review-card">
+          <div class="review-head"><strong><i class="bi <%= channel.platform === 'youtube' ? 'bi-youtube' : 'bi-tiktok' %>"></i> <%= channel.name %></strong><span class="status status-pending">قيد المراجعة</span></div>
+          <div class="review-info">بواسطة: <%= channel.owner_name %> · <%= channel.owner_email %> · <%= channel.category %> · <%= formatCount(channel.followers) %> متابع</div>
+          <p class="review-desc"><%= channel.description %></p>
+          <div class="d-flex flex-wrap gap-2 mb-3"><a class="details-btn" href="<%= channel.url %>" target="_blank" rel="noopener noreferrer nofollow">فتح رابط القناة <i class="bi bi-box-arrow-up-left"></i></a><span class="form-text align-self-center">راجع أن الرابط يعود فعلًا لصاحب الطلب.</span></div>
+          <div class="review-actions">
+            <form method="post" action="/admin/channels/<%= channel.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="mini-btn btn-green" type="submit"><i class="bi bi-check-lg"></i> اعتماد القناة</button></form>
+            <form method="post" action="/admin/channels/<%= channel.id %>/reject"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="text" name="admin_note" maxlength="250" placeholder="سبب الرفض (اختياري)"><button class="mini-btn btn-red" type="submit"><i class="bi bi-x-lg"></i> رفض</button></form>
+          </div>
+        </article>
+      <% }) %>
+    <% } else { %>
+      <div class="empty-state py-4"><i class="bi bi-check2-circle"></i><h3>لا توجد طلبات معلقة</h3><p>ستظهر هنا القنوات الجديدة عندما يرسلها المستخدمون للمراجعة.</p></div>
+    <% } %>
+  </div>
+</main></div>
+<%- include('partials/foot') %>

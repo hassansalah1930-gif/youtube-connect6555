@@ -1,0 +1,198 @@
+<%- include('partials/head', {title}) %>
+<%- include('partials/nav') %>
+<%- include('partials/sidebar') %>
+
+<div class="page-shell">
+<main class="wasla-detail">
+
+    <div class="wd-topline">
+        <a href="/" class="wd-back">
+            <i class="bi bi-arrow-right"></i>
+            العودة إلى القنوات
+        </a>
+        <span class="wd-status">
+            <i class="bi bi-patch-check-fill"></i>
+            قناة معتمدة
+        </span>
+    </div>
+
+    <section class="wd-hero" data-platform="<%= channel.platform %>">
+
+        <div class="wd-cover">
+            <div class="wd-cover-circle wd-circle-one"></div>
+            <div class="wd-cover-circle wd-circle-two"></div>
+            <div class="wd-cover-grid"></div>
+
+            <div class="wd-cover-platform">
+                <i class="bi <%= channel.platform === 'youtube' ? 'bi-youtube' : 'bi-tiktok' %>"></i>
+                <%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %>
+            </div>
+
+            <div class="wd-cover-title">
+                <span>اكتشف صناع المحتوى</span>
+                <strong>WASLA <i class="bi bi-play-circle-fill"></i></strong>
+            </div>
+        </div>
+
+        <div class="wd-profile">
+
+            <div class="wd-avatar">
+                <span><%= initial(channel.name) %></span>
+                <i class="bi <%= channel.platform === 'youtube' ? 'bi-youtube' : 'bi-tiktok' %>"></i>
+            </div>
+
+            <div class="wd-profile-info">
+                <div class="wd-name-row">
+                    <h1><%= channel.name %></h1>
+                    <i class="bi bi-patch-check-fill wd-verified"></i>
+                </div>
+
+                <div class="wd-owner">
+                    <span>
+                        <i class="bi bi-person-circle"></i>
+                        أضيفت بواسطة
+                        <strong><%= channel.owner_name || 'صانع محتوى' %></strong>
+                    </span>
+                    <span class="wd-separator">•</span>
+                    <span><%= formatCount(channel.followers) %> متابع</span>
+                </div>
+
+                <div class="wd-tags">
+                    <span class="wd-tag">
+                        <i class="bi bi-grid"></i>
+                        <%= channel.category %>
+                    </span>
+                    <span class="wd-tag">
+                        <i class="bi bi-play-btn"></i>
+                        <%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %>
+                    </span>
+                    <span class="wd-tag wd-tag-approved">
+                        <i class="bi bi-shield-check"></i>
+                        معتمدة
+                    </span>
+                </div>
+            </div>
+
+            <div class="wd-profile-action">
+                <a href="<%= channel.url %>"
+                   target="_blank"
+                   rel="noopener noreferrer nofollow"
+                   class="wd-primary-btn">
+                    <i class="bi bi-box-arrow-up-left"></i>
+                    زيارة القناة
+                </a>
+                <small>سيتم فتح الرابط الأصلي</small>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="wd-layout">
+
+        <section class="wd-panel">
+            <div class="wd-panel-heading">
+                <div class="wd-heading-icon">
+                    <i class="bi bi-card-text"></i>
+                </div>
+                <div>
+                    <h2>نبذة عن القناة</h2>
+                    <p>تعرف على المحتوى الذي يقدمه صاحب القناة</p>
+                </div>
+            </div>
+
+            <p class="wd-description"><%= channel.description || 'لم تتم إضافة وصف لهذه القناة بعد.' %></p>
+
+            <div class="wd-divider"></div>
+
+            <h3 class="wd-facts-heading">معلومات القناة</h3>
+
+            <div class="wd-facts">
+
+                <div class="wd-fact">
+                    <div class="wd-fact-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <small>عدد المتابعين</small>
+                        <strong><%= formatCount(channel.followers) %></strong>
+                    </div>
+                </div>
+
+                <div class="wd-fact">
+                    <div class="wd-fact-icon">
+                        <i class="bi bi-grid"></i>
+                    </div>
+                    <div>
+                        <small>مجال المحتوى</small>
+                        <strong><%= channel.category %></strong>
+                    </div>
+                </div>
+
+                <div class="wd-fact">
+                    <div class="wd-fact-icon">
+                        <i class="bi bi-play-btn"></i>
+                    </div>
+                    <div>
+                        <small>المنصة</small>
+                        <strong><%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %></strong>
+                    </div>
+                </div>
+
+                <div class="wd-fact">
+                    <div class="wd-fact-icon">
+                        <i class="bi bi-patch-check"></i>
+                    </div>
+                    <div>
+                        <small>حالة القناة</small>
+                        <strong class="wd-green">معتمدة من الإدارة</strong>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <aside class="wd-side">
+
+            <section class="wd-panel wd-visit-panel">
+                <span class="wd-small-label">هل أعجبك المحتوى؟</span>
+
+                <div class="wd-platform-icon">
+                    <i class="bi <%= channel.platform === 'youtube' ? 'bi-youtube' : 'bi-tiktok' %>"></i>
+                </div>
+
+                <h2>اكتشف القناة الأصلية</h2>
+
+                <p>
+                    انتقل إلى حساب صاحب القناة وشاهد المحتوى مباشرة
+                    على <%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %>.
+                </p>
+
+                <a href="<%= channel.url %>"
+                   target="_blank"
+                   rel="noopener noreferrer nofollow"
+                   class="wd-primary-btn wd-full-btn">
+                    زيارة القناة
+                    <i class="bi bi-arrow-up-left"></i>
+                </a>
+
+                <div class="wd-security">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <span>ستنتقل إلى الرابط الأصلي. لا تشارك بيانات تسجيل الدخول مع أي شخص.</span>
+                </div>
+            </section>
+
+            <section class="wd-panel wd-note">
+                <i class="bi bi-info-circle"></i>
+                <div>
+                    <strong>ملاحظة</strong>
+                    <p>أعداد المتابعين والوصف بيانات معلنة من مالك القناة وقد تتغير بمرور الوقت.</p>
+                </div>
+            </section>
+
+        </aside>
+    </div>
+
+</main>
+</div>
+
+<%- include('partials/foot') %>
