@@ -36,7 +36,7 @@ if (isProduction && (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.l
 }
 
 const scryptAsync = promisify(crypto.scrypt);
-const categories = ['?????', '?????', '???', '???', '?????', '???? ??????', '?????', '?????', '????'];
+const categories = ['تعليم', 'ألعاب', 'طبخ', 'سفر', 'ترفيه', 'جمال وأزياء', 'رياضة', 'أعمال', 'أخرى'];
 
 // The application supports both local SQLite development and Neon PostgreSQL production.
 // All route handlers use this async database interface so the UI/business flow stays identical.
@@ -94,7 +94,7 @@ class SQLiteSessionStore extends session.Store {
 async function initializeSqlite() {
   const Database = require('better-sqlite3');
   const dataDir = path.join(__dirname, 'data');
-    if (!process.env.VERCEL && !fs.existsSync(dataDir)) if (!process.env.VERCEL && !fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+    if (!process.env.VERCEL && !fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
   sqliteDatabase = new Database(path.join(dataDir, 'wasla.sqlite'));
   sqliteDatabase.pragma('journal_mode = WAL');
   sqliteDatabase.pragma('foreign_keys = ON');
@@ -246,7 +246,7 @@ async function seedAdmin() {
   const existing = await db.get('SELECT id FROM users WHERE LOWER(email)=LOWER(?)', [email]);
   if (!existing) {
     const passwordHash = await hashPassword(password);
-    await db.insert("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')", ['???? ??????', email, passwordHash]);
+    await db.insert("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')", ['مدير المنصة', email, passwordHash]);
     console.log(`Admin account created: ${email}`);
     if (password === 'ChangeMeNow!123') console.warn('WARNING: Change the default admin password before public use.');
   }
@@ -320,7 +320,7 @@ app.use((req, res, next) => {
   res.locals.flash = req.session.flash || null;
   delete req.session.flash;
   res.locals.formatCount = (value) => new Intl.NumberFormat('ar-EG').format(Number(value || 0));
-  res.locals.initial = (value) => String(value || '?').trim().charAt(0) || '?';
+  res.locals.initial = (value) => String(value || 'و').trim().charAt(0) || 'و';
   next();
 });
 
@@ -328,30 +328,30 @@ app.use((req, res, next) => {
   if (req.method !== 'POST') return next();
   if (String(req.headers['content-type'] || '').includes('multipart/form-data')) return next();
   if (req.path === '/logout') return next();
-  // ? SKIP CSRF for multipart (multer-validated per route)
+  // ✅ SKIP CSRF for multipart (multer-validated per route)
   if (String(req.headers['content-type'] || '').includes('multipart/form-data')) return next();
   const supplied = String((req.body && (req.body && (req.body && (req.body && req.body._csrf)) || req.query._csrf) || req.query._csrf) || '');
   const expected = String(req.session.csrfToken || '');
   const a = Buffer.from(supplied);
   const b = Buffer.from(expected);
   if (!a.length || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-    return res.status(403).render('error', { title: '??? ??? ????', message: '????? ?????? ???????. ???? ?????? ????? ??? ????.' });
+    return res.status(403).render('error', { title: 'طلب غير صالح', message: 'انتهت صلاحية النموذج. ارجع للصفحة وحاول مرة أخرى.' });
   }
   next();
 });
 
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false, message: '??????? ?????. ???? ??? ???? ??? ????.' });
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false, message: 'محاولات كثيرة. حاول مرة أخرى بعد قليل.' });
 function setFlash(req, type, message) { req.session.flash = { type, message }; }
 function requireAuth(req, res, next) {
   if (!req.session.user) {
-    setFlash(req, 'warning', '???? ?????? ????? ????????.');
+    setFlash(req, 'warning', 'سجّل الدخول أولاً للمتابعة.');
     return res.redirect('/login');
   }
   next();
 }
 function requireAdmin(req, res, next) {
   if (!req.session.user || req.session.user.role !== 'admin') {
-    setFlash(req, 'danger', '??? ?????? ????? ?????? ??????.');
+    setFlash(req, 'danger', 'هذه الصفحة مخصصة لإدارة المنصة.');
     return res.redirect('/login');
   }
   next();
@@ -446,15 +446,15 @@ app.get('/', async (req, res) => {
     } catch (e) { console.warn('featuredCreators:', e.message); }
 
     // [HOME FEATURED DEBUG]
-    console.log('?? [HOME] featuredCreators:', Array.isArray(featuredCreators) ? featuredCreators.length : 'not-array', '| first:', Array.isArray(featuredCreators) && featuredCreators[0] ? featuredCreators[0].username : 'none');
+    console.log('🏠 [HOME] featuredCreators:', Array.isArray(featuredCreators) ? featuredCreators.length : 'not-array', '| first:', Array.isArray(featuredCreators) && featuredCreators[0] ? featuredCreators[0].username : 'none');
 
     res.render('home', {
-      featuredCreators, title: '????? ???????', channels, counts, q, platform, category, categories , featuredChannels });
+      featuredCreators, title: 'اكتشف القنوات', channels, counts, q, platform, category, categories , featuredChannels });
 });
 
 app.get('/register', (req, res) => {
   if (req.session.user) return res.redirect('/my-channels');
-  res.render('register', { title: '????? ????' });
+  res.render('register', { title: 'إنشاء حساب' });
 });
 app.post('/register', authLimiter, async (req, res, next) => {
   try {
@@ -462,12 +462,12 @@ app.post('/register', authLimiter, async (req, res, next) => {
     const email = cleanText(req.body.email, 120).toLowerCase();
     const password = String(req.body.password || '');
     if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || password.length > 100) {
-      setFlash(req, 'danger', '???? ?? ????? ??????? ??????????? ????? ???? ?????? 8 ???? ??? ?????.');
+      setFlash(req, 'danger', 'تأكد من الاسم والبريد الإلكتروني، واجعل كلمة المرور 8 أحرف على الأقل.');
       return res.redirect('/register');
     }
     const exists = await db.get('SELECT id FROM users WHERE LOWER(email)=LOWER(?)', [email]);
     if (exists) {
-      setFlash(req, 'danger', '??? ?????? ?????????? ???? ??????.');
+      setFlash(req, 'danger', 'هذا البريد الإلكتروني مسجل بالفعل.');
       return res.redirect('/register');
     }
     const passwordHash = await hashPassword(password);
@@ -478,7 +478,7 @@ app.post('/register', authLimiter, async (req, res, next) => {
       if (error) return next(error);
       req.session.user = { id: Number(newUser.id), name: newUser.name, email: newUser.email, role: newUser.role }; // [REGISTER-SAVE]
       req.session.csrfToken = crypto.randomBytes(32).toString('hex');
-      setFlash(req, 'success', '?? ????? ????? ?????. ????? ???? ????? ?????.');
+      setFlash(req, 'success', 'تم إنشاء حسابك بنجاح. يمكنك الآن إضافة قناتك.');
       req.session.save((saveErr) => {
         if (saveErr) { console.error('register save error:', saveErr); return next(saveErr); }
         res.redirect('/my-channels');
@@ -486,7 +486,7 @@ app.post('/register', authLimiter, async (req, res, next) => {
     });
   } catch (error) {
     if (isUniqueViolation(error)) {
-      setFlash(req, 'danger', '??? ?????? ?????????? ???? ??????.');
+      setFlash(req, 'danger', 'هذا البريد الإلكتروني مسجل بالفعل.');
       return res.redirect('/register');
     }
     next(error);
@@ -495,7 +495,7 @@ app.post('/register', authLimiter, async (req, res, next) => {
 
 app.get('/login', (req, res) => {
   if (req.session.user) return res.redirect('/my-channels');
-  res.render('login', { title: '????? ??????' });
+  res.render('login', { title: 'تسجيل الدخول' });
 });
 app.post('/login', authLimiter, async (req, res, next) => {
   try {
@@ -503,14 +503,14 @@ app.post('/login', authLimiter, async (req, res, next) => {
     const password = String(req.body.password || '');
     const record = await db.get('SELECT * FROM users WHERE LOWER(email)=LOWER(?)', [email]);
     if (!record || !(await verifyPassword(password, record.password_hash))) {
-      setFlash(req, 'danger', '?????? ?????????? ?? ???? ?????? ??? ?????.');
+      setFlash(req, 'danger', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
       return res.redirect('/login');
     }
     req.session.regenerate((error) => {
       if (error) return next(error);
       req.session.user = { id: Number(record.id), name: record.name, email: record.email, role: record.role };
       req.session.csrfToken = crypto.randomBytes(32).toString('hex');
-      setFlash(req, 'success', `?????? ${record.name}`);
+      setFlash(req, 'success', `مرحباً ${record.name}`);
       // [LOGIN-SAVE]
         req.session.save((saveErr) => {
           if (saveErr) { console.error('login save error:', saveErr); return next(saveErr); }
@@ -538,20 +538,20 @@ app.post('/logout', requireAuth, (req, res, next) => {
 
 app.get('/my-channels', requireAuth, async (req, res) => {
   const channels = await db.all('SELECT * FROM channels WHERE user_id=? ORDER BY id DESC', [req.session.user.id]);
-  res.render('my-channels', { title: '??????', channels });
+  res.render('my-channels', { title: 'قنواتي', channels });
 });
 app.get('/channels/new', requireAuth, (req, res) => {
-  res.render('new-channel', { title: '????? ????', categories });
+  res.render('new-channel', { title: 'إضافة قناة', categories });
 });
 
 app.get('/channels/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
-    if (!id) return renderError(res, 404, '?????? ??? ??????', '??? ?????? ??? ????.');
+    if (!id) return renderError(res, 404, 'القناة غير موجودة', 'رقم القناة غير صالح.');
 
     const channel = await db.get("SELECT * FROM channels WHERE id=?", [id]);
     if (!channel) {
-      return renderError(res, 404, '?????? ??? ??????', '?????? ???? ????? ?????? ???? ??? ????.');
+      return renderError(res, 404, 'القناة غير موجودة', 'الرابط الذي تحاول الوصول إليه غير متاح.');
     }
 
     const viewer = req.session && req.session.user;
@@ -559,13 +559,13 @@ app.get('/channels/:id', async (req, res) => {
     const isAdmin = viewer && viewer.role === 'admin';
     const isOwner = viewerId && Number(channel.user_id) === Number(viewerId);
 
-    // pending/rejected ? ????? ?????? ??????? ???
+    // pending/rejected → متاحة للمالك والأدمن فقط
     if (channel.status !== 'approved' && !isOwner && !isAdmin) {
-      return renderError(res, 404, '?????? ??? ??????', '??? ?????? ?? ?????? ???.');
+      return renderError(res, 404, 'القناة غير موجودة', 'هذه القناة لم تُعتمد بعد.');
     }
 
     res.render('channel', {
-      title: (channel.name || '????') + ' | ????',
+      title: (channel.name || 'قناة') + ' | وصلة',
       channel,
       isOwner: !!isOwner,
       isAdmin: !!isAdmin,
@@ -573,7 +573,7 @@ app.get('/channels/:id', async (req, res) => {
     });
   } catch (err) {
     console.error('Channel view error:', err);
-    return renderError(res, 500, '???', err.message);
+    return renderError(res, 500, 'خطأ', err.message);
   }
 });
 
@@ -593,7 +593,7 @@ app.post('/admin/channels/:id/feature', requireAdmin, async (req, res) => {
   const ch = await db.get("SELECT is_featured FROM channels WHERE id=?", [id]);
   if (ch) {
     await db.run("UPDATE channels SET is_featured = ? WHERE id=?", [!ch.is_featured, id]);
-    setFlash(req, 'success', ch.is_featured ? '?? ????? ????? ??????.' : '?? ????? ?????? ?????!');
+    setFlash(req, 'success', ch.is_featured ? 'تم إلغاء تمييز القناة.' : 'تم تمييز القناة بنجاح!');
   }
   res.redirect('/admin');
 });
@@ -607,26 +607,26 @@ app.get('/admin', requireAdmin, async (req, res) => {
     pending: Number((await db.get("SELECT COUNT(*) AS n FROM channels WHERE status='pending'")).n),
     rejected: Number((await db.get("SELECT COUNT(*) AS n FROM channels WHERE status='rejected'")).n)
   };
-  res.render('admin', { title: '????? ??????', pending, approved, stats });
+  res.render('admin', { title: 'إدارة المنصة', pending, approved, stats });
 });
 app.post('/admin/channels/:id/approve', requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
   const result = await db.run("UPDATE channels SET status='approved', admin_note='', updated_at=CURRENT_TIMESTAMP, approved_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'", [id]);
-  setFlash(req, result.changes ? 'success' : 'warning', result.changes ? '?? ?????? ?????? ?????? ???? ?? ?????? ????????.' : '?? ??? ?????? ??? ??? ???? ???? ?????.');
+  setFlash(req, result.changes ? 'success' : 'warning', result.changes ? 'تم اعتماد القناة وستظهر الآن في الصفحة الرئيسية.' : 'لم يتم العثور على طلب معلق بهذا الرقم.');
   res.redirect('/admin');
 });
 app.post('/admin/channels/:id/reject', requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
   const note = cleanText(req.body.admin_note, 250);
   const result = await db.run("UPDATE channels SET status='rejected', admin_note=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'", [note, id]);
-  setFlash(req, result.changes ? 'success' : 'warning', result.changes ? '?? ??? ??? ??????.' : '?? ??? ?????? ??? ??? ???? ???? ?????.');
+  setFlash(req, result.changes ? 'success' : 'warning', result.changes ? 'تم رفض طلب القناة.' : 'لم يتم العثور على طلب معلق بهذا الرقم.');
   res.redirect('/admin');
 });
 
 app.post('/admin/channels/:id/delete', requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
   const result = await db.run("DELETE FROM channels WHERE id=?", [id]);
-  setFlash(req, result.changes ? 'success' : 'warning', result.changes ? '?? ??? ?????? ???????.' : '?? ??? ?????? ??? ??????.');
+  setFlash(req, result.changes ? 'success' : 'warning', result.changes ? 'تم حذف القناة نهائياً.' : 'لم يتم العثور على القناة.');
   res.redirect('/admin');
 });
 
@@ -654,7 +654,7 @@ app.get('/channels/pay/:id', requireAuth, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!id) {
-      setFlash(req, 'danger', '??? ?????? ??? ????.');
+      setFlash(req, 'danger', 'رقم القناة غير صالح.');
       return res.redirect('/my-channels');
     }
     const channel = await db.get(
@@ -662,10 +662,10 @@ app.get('/channels/pay/:id', requireAuth, async (req, res) => {
       [id, req.session.userId]
     );
     if (!channel) {
-      setFlash(req, 'danger', '?????? ??? ?????? ?? ?? ???? ?????? ?????? ?????.');
+      setFlash(req, 'danger', 'القناة غير موجودة أو لا تملك صلاحية الوصول إليها.');
       return res.redirect('/my-channels');
     }
-    console.log('?? Payment page for channel id:', id);
+    console.log('💳 Payment page for channel id:', id);
     const paymentSettings = {};
     const _payKeys = ["payment_vodafone","payment_instapay","payment_bank_name","payment_bank_account","payment_bank_iban","payment_price","payment_currency","payment_notes","payment_enabled"];
     for (const _k of _payKeys) {
@@ -676,13 +676,13 @@ app.get('/channels/pay/:id', requireAuth, async (req, res) => {
     }
     res.render('payment', {
       settings: paymentSettings,
-      title: '????? ?????? ?????? | ????',
+      title: 'الدفع لتمييز القناة | وصلة',
       channel,
       csrfToken: res.locals.csrfToken || (req.session && req.session.csrfToken) || ''
     });
   } catch (err) {
     console.error('Payment page error:', err);
-    setFlash(req, 'danger', '??? ??? ?? ???? ?????: ' + err.message);
+    setFlash(req, 'danger', 'حدث خطأ في صفحة الدفع: ' + err.message);
     return res.redirect('/my-channels');
   }
 });
@@ -692,22 +692,22 @@ app.post('/channels/pay/:id', requireAuth, upload.single('payment_proof'), async
   try {
     const id = Number(req.params.id);
     if (!id) {
-      setFlash(req, 'danger', '??? ?????? ??? ????.');
+      setFlash(req, 'danger', 'رقم القناة غير صالح.');
       return res.redirect('/my-channels');
     }
 
-    // ??? ????? ??????
+    // فحص ملكية القناة
     const channel = await db.get(
       "SELECT * FROM channels WHERE id=? AND user_id=?",
       [id, req.session.userId]
     );
     if (!channel) {
-      setFlash(req, 'danger', '?????? ??? ??????.');
+      setFlash(req, 'danger', 'القناة غير موجودة.');
       return res.redirect('/my-channels');
     }
 
     if (!req.file) {
-      setFlash(req, 'danger', '??? ??? ???? ????? ?????.');
+      setFlash(req, 'danger', 'يجب رفع صورة إيصال الدفع.');
       return res.redirect('/channels/pay/' + id);
     }
 
@@ -717,12 +717,12 @@ app.post('/channels/pay/:id', requireAuth, upload.single('payment_proof'), async
       [proofUrl, id, req.session.userId]
     );
 
-    console.log('? Payment proof uploaded for channel:', id);
-    setFlash(req, 'success', '?? ????? ????? ????? ?????. ???? ?????? ??????? ?? ??? ???????.');
+    console.log('✅ Payment proof uploaded for channel:', id);
+    setFlash(req, 'success', 'تم إرسال إيصال الدفع بنجاح. سيتم مراجعة التمييز من قبل الإدارة.');
     return res.redirect('/my-channels');
   } catch (err) {
     console.error('Payment proof error:', err);
-    setFlash(req, 'danger', '??? ??? ????? ??? ???????: ' + err.message);
+    setFlash(req, 'danger', 'حدث خطأ أثناء رفع الإيصال: ' + err.message);
     return res.redirect('/channels/pay/' + req.params.id);
   }
 });
@@ -738,12 +738,12 @@ app.post('/channels/new', requireAuth, upload.fields([{ name: 'avatar', maxCount
     console.log('SESSION userId:', req.session && req.session.userId);
 
     if (!req.session || !req.session.userId) {
-      setFlash(req, 'danger', '????? ?????? ??????. ???? ????? ?????? ??? ????.');
+      setFlash(req, 'danger', 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.');
       return res.redirect('/login');
     }
 
     if (!req.body) {
-      setFlash(req, 'danger', '??? ????? ?????? ??????. ??? ????????.');
+      setFlash(req, 'danger', 'فشل قراءة بيانات الفورم. أعد المحاولة.');
       return res.redirect('/channels/new');
     }
     const platform = req.body.platform;
@@ -754,27 +754,27 @@ app.post('/channels/new', requireAuth, upload.fields([{ name: 'avatar', maxCount
     const description = cleanText(req.body.description, 500);
     const wantsFeatured = req.body.wants_featured === 'true' || req.body.wants_featured === 'on';
 
-    // ??? CSRF ??? (??? multer)
+    // فحص CSRF هنا (بعد multer)
     const bodyToken = req.body && (req.body && req.body._csrf);
     const sessToken = req.session && req.session.csrfToken;
     if (!bodyToken || !sessToken || bodyToken !== sessToken) {
-      console.log('? REJECT: CSRF mismatch | body:', bodyToken, '| session:', sessToken);
-      setFlash(req, 'danger', '????? ?????? ??????? (CSRF). body=' + (bodyToken||'null') + ' session=' + (sessToken||'null'));
+      console.log('❌ REJECT: CSRF mismatch | body:', bodyToken, '| session:', sessToken);
+      setFlash(req, 'danger', 'انتهت صلاحية النموذج (CSRF). body=' + (bodyToken||'null') + ' session=' + (sessToken||'null'));
       return res.redirect('/channels/new');
     }
 
-    // ??? ???? ????????
+    // فحص تحقق البيانات
     if (!platform || name.length < 2 || !validChannelUrl(platform, url) || !category || description.length < 12) {
-      console.log('? REJECT: Validation |', { platform, nameLen: name.length, urlValid: validChannelUrl(platform, url), category, descLen: description.length });
-      setFlash(req, 'danger', '???? ????????: platform=' + platform + ', nameLen=' + name.length + ', urlValid=' + validChannelUrl(platform, url) + ', cat=' + category + ', descLen=' + description.length);
+      console.log('❌ REJECT: Validation |', { platform, nameLen: name.length, urlValid: validChannelUrl(platform, url), category, descLen: description.length });
+      setFlash(req, 'danger', 'راجع البيانات: platform=' + platform + ', nameLen=' + name.length + ', urlValid=' + validChannelUrl(platform, url) + ', cat=' + category + ', descLen=' + description.length);
       return res.redirect('/channels/new');
     }
 
-    // ??? ???????
+    // فحص التكرار
     const existing = await db.get("SELECT id FROM channels WHERE url=?", [url]);
     if (existing) {
-      console.log('? REJECT: Duplicate URL | url:', url, '| existing id:', existing.id);
-      setFlash(req, 'danger', '??? ?????? ????? ?????? (ID=' + existing.id + '). ???? ???? ?????.');
+      console.log('❌ REJECT: Duplicate URL | url:', url, '| existing id:', existing.id);
+      setFlash(req, 'danger', 'هذا الرابط موجود بالفعل (ID=' + existing.id + '). جرّب رابط مختلف.');
       return res.redirect('/channels/new');
     }
 
@@ -785,16 +785,16 @@ app.post('/channels/new', requireAuth, upload.fields([{ name: 'avatar', maxCount
       [(req.session.user && req.session.user.id), platform, name, url, followers, category, description, avatarUrl, wantsFeatured]
     );
 
-    console.log('? INSERTED id:', result.id, '| wantsFeatured:', wantsFeatured);
+    console.log('✅ INSERTED id:', result.id, '| wantsFeatured:', wantsFeatured);
 
     if (wantsFeatured) {
       return res.redirect('/channels/pay/' + result.id);
     }
-    setFlash(req, 'success', '?? ????? ????? ???????? ?????.');
+    setFlash(req, 'success', 'تم إرسال قناتك للمراجعة بنجاح.');
     return res.redirect('/my-channels');
   } catch (error) {
-    console.error('? Channel submission error:', error);
-    setFlash(req, 'danger', '??? ??? ????? ????? ??????: ' + error.message);
+    console.error('❌ Channel submission error:', error);
+    setFlash(req, 'danger', 'حدث خطأ أثناء إضافة القناة: ' + error.message);
     return res.redirect('/channels/new');
   }
 });
@@ -811,10 +811,10 @@ app.get('/admin/settings', requireAdmin, async (req, res) => {
         settings[k] = row && row.value !== null ? row.value : '';
       } catch (e) { settings[k] = ''; }
     }
-    res.render('admin-settings', { title: '??????? ????? | ????', settings, csrfToken: res.locals.csrfToken || (req.session && req.session.csrfToken) || '' });
+    res.render('admin-settings', { title: 'إعدادات الدفع | وصلة', settings, csrfToken: res.locals.csrfToken || (req.session && req.session.csrfToken) || '' });
   } catch (err) {
     console.error('Settings page error:', err);
-    setFlash(req, 'danger', '??? ???: ' + err.message);
+    setFlash(req, 'danger', 'حدث خطأ: ' + err.message);
     return res.redirect('/admin');
   }
 });
@@ -827,11 +827,11 @@ app.post('/admin/settings', requireAdmin, async (req, res) => {
         await db.run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()', [key, String(req.body[key] || '')]);
       }
     }
-    setFlash(req, 'success', '?? ??? ??????? ????? ?????.');
+    setFlash(req, 'success', 'تم حفظ إعدادات الدفع بنجاح.');
     return res.redirect('/admin/settings');
   } catch (err) {
     console.error('Settings save error:', err);
-    setFlash(req, 'danger', '??? ?????: ' + err.message);
+    setFlash(req, 'danger', 'فشل الحفظ: ' + err.message);
     return res.redirect('/admin/settings');
   }
 });
@@ -899,7 +899,7 @@ function _creatorPath(user) {
 app.get('/creators/:username', async (req, res) => {
   try {
     const uname = String(req.params.username || '').trim();
-    if (!uname) return renderError(res, 404, '?????? ??? ?????', '?????? ??? ????.');
+    if (!uname) return renderError(res, 404, 'المبدع غير موجود', 'الرابط غير صالح.');
 
     let creator = await db.get(
       'SELECT id, name, username, bio, avatar_url, social_links, featured_videos, role, created_at FROM users WHERE LOWER(username)=LOWER(?)',
@@ -915,7 +915,7 @@ app.get('/creators/:username', async (req, res) => {
         );
       }
     }
-    if (!creator) return renderError(res, 404, '?????? ??? ?????', '?? ???? ???? ???? ??????.');
+    if (!creator) return renderError(res, 404, 'المبدع غير موجود', 'لا يوجد مبدع بهذا الرابط.');
 
     const channels = await db.all(
       "SELECT c.*, (SELECT COUNT(*) FROM channel_views cv WHERE cv.channel_id=c.id) AS view_count " +
@@ -934,7 +934,7 @@ app.get('/creators/:username', async (req, res) => {
     const links  = _normalizeLinks(creator.social_links);
 
     res.render('creator', {
-      title: (creator.name || '????') + ' | ????',
+      title: (creator.name || 'مبدع') + ' | وصلة',
       creator,
       channels: channels || [],
       videos,
@@ -944,7 +944,7 @@ app.get('/creators/:username', async (req, res) => {
     });
   } catch (err) {
     console.error('Creator page error:', err);
-    return renderError(res, 500, '???', err.message);
+    return renderError(res, 500, 'خطأ', err.message);
   }
 });
 
@@ -957,7 +957,7 @@ app.get('/creator/edit', requireAuth, async (req, res) => {
       'SELECT id, name, username, bio, avatar_url, social_links, featured_videos FROM users WHERE id=?',
       [userId]
     );
-    if (!creator) return renderError(res, 404, '???????? ??? ?????', '');
+    if (!creator) return renderError(res, 404, 'المستخدم غير موجود', '');
 
     // auto-username if missing (pre-fill only, not saved yet)
     if (!creator.username) creator.username = 'u-' + creator.id;
@@ -966,7 +966,7 @@ app.get('/creator/edit', requireAuth, async (req, res) => {
     const links  = _normalizeLinks(creator.social_links);
 
     res.render('creator-edit', {
-      title: '????? ???? ?????? | ????',
+      title: 'تعديل صفحة المبدع | وصلة',
       creator,
       videos,
       links,
@@ -974,11 +974,11 @@ app.get('/creator/edit', requireAuth, async (req, res) => {
     });
   } catch (err) {
     console.error('Creator edit GET error:', err);
-    return renderError(res, 500, '???', err.message);
+    return renderError(res, 500, 'خطأ', err.message);
   }
 });
 
-// POST /creator/edit (owner) � ?????? JSON ???? ?? ????? (?????? ?? URL)
+// POST /creator/edit (owner) — بايبات JSON فقط، لا ملفات (أفاتار كـ URL)
 app.post('/creator/edit', requireAuth, async (req, res) => {
   try {
     const userId = (req.session.user && req.session.user.id) || req.session.userId;
@@ -988,13 +988,13 @@ app.post('/creator/edit', requireAuth, async (req, res) => {
     let username = String(req.body.username || '').trim().toLowerCase();
     if (!username) username = 'u-' + userId;
     if (!/^[a-z0-9_-]{3,30}$/.test(username)) {
-      setFlash(req, 'danger', '??? ???????? ??? ?? ???? ??? 3 ?30 ????? (???? ???????? ?????? ?????? _ ?? -).');
+      setFlash(req, 'danger', 'اسم المستخدم يجب أن يكون بين 3 و30 حرفًا (حروف إنجليزية صغيرة، أرقام، _ أو -).');
       return res.redirect('/creator/edit');
     }
     // reserved
     const reserved = ['admin','login','register','logout','creator','creators','channel','channels','api','settings','my-channels','new'];
     if (reserved.includes(username)) {
-      setFlash(req, 'danger', '??? ????? ?????. ???? ????? ???.');
+      setFlash(req, 'danger', 'هذا الاسم محجوز. اختر اسمًا آخر.');
       return res.redirect('/creator/edit');
     }
     // unique check
@@ -1003,18 +1003,18 @@ app.post('/creator/edit', requireAuth, async (req, res) => {
       [username, userId]
     );
     if (conflict) {
-      setFlash(req, 'danger', '??? ???????? ?????? ??????. ???? ????? ???.');
+      setFlash(req, 'danger', 'اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.');
       return res.redirect('/creator/edit');
     }
 
     // -- bio
     const bio = String(req.body.bio || '').trim().slice(0, 600);
     if (bio.length < 20 && bio.length > 0) {
-      setFlash(req, 'danger', '?????? ??? ?? ???? 20 ????? ??? ????? (?? ?????? ?????).');
+      setFlash(req, 'danger', 'النبذة يجب أن تكون 20 حرفًا على الأقل (أو اتركها فارغة).');
       return res.redirect('/creator/edit');
     }
 
-    // -- avatar URL (???????)
+    // -- avatar URL (اختياري)
     let avatarUrl = String(req.body.avatar_url || '').trim();
     if (avatarUrl && !/^https?:\/\//i.test(avatarUrl)) {
       avatarUrl = '';
@@ -1029,7 +1029,7 @@ app.post('/creator/edit', requireAuth, async (req, res) => {
       if (v && /^https?:\/\//i.test(v) && v.length <= 500) links[k] = v;
     }
 
-    // -- featured videos (????????: video_url_1..6 + video_title_1..6)
+    // -- featured videos (ديناميكي: video_url_1..6 + video_title_1..6)
     const videos = [];
     for (let i = 1; i <= 6; i++) {
       const url = String((req.body['video_url_' + i]) || '').trim();
@@ -1044,13 +1044,13 @@ app.post('/creator/edit', requireAuth, async (req, res) => {
       [username, bio, avatarUrl || null, JSON.stringify(links), JSON.stringify(videos), userId]
     );
 
-    // ???? ???????? ?? ?????? ?? ???? ??????
+    // حدّث البيانات في الجلسة إن كانت محفوظة
     if (req.session.user) req.session.user.name = req.session.user.name || '';
-    setFlash(req, 'success', '?? ??? ???? ?????? ?????.');
+    setFlash(req, 'success', 'تم حفظ صفحة المبدع بنجاح.');
     return res.redirect('/creators/' + username);
   } catch (err) {
     console.error('Creator edit POST error:', err);
-    setFlash(req, 'danger', '??? ?????: ' + err.message);
+    setFlash(req, 'danger', 'فشل الحفظ: ' + err.message);
     return res.redirect('/creator/edit');
   }
 });
@@ -1067,16 +1067,16 @@ app.get('/creators', async (req, res) => {
     try { creators = await db.all(q) || []; }
     catch (e1) { try { const r = await db.query(q); creators = (r && r.rows) || []; } catch (e2) { creators = []; } }
     res.render('creators-list', {
-      title: '?? ???????? | ????',
+      title: 'كل المبدعين | وصلة',
       creators: creators || [],
       csrfToken: res.locals.csrfToken || (req.session && req.session.csrfToken) || ''
     });
-  } catch (err) { console.error('Creators list error:', err); return renderError(res, 500, '???', err.message); }
+  } catch (err) { console.error('Creators list error:', err); return renderError(res, 500, 'خطأ', err.message); }
 });
 // === /All creators ===
 
 
-app.use((req, res) => res.status(404).render('404', { title: '?????? ??? ?????? | ????' }));
+app.use((req, res) => res.status(404).render('404', { title: 'الصفحة غير موجودة | وصلة' }));
 
 app.use('/api', (error, req, res, next) => {
   console.error('API Error:', error.message);
@@ -1086,7 +1086,7 @@ app.use('/api', (error, req, res, next) => {
 app.use((error, req, res, next) => {
   console.error(error);
   if (res.headersSent) return next(error);
-  renderError(res, 500, '??? ???', isProduction ? '??? ??? ??? ?????. ???? ??? ????.' : (error.message || '??? ??? ??? ?????.'));
+  renderError(res, 500, 'حدث خطأ', isProduction ? 'حدث خطأ غير متوقع. حاول مرة أخرى.' : (error.message || 'حدث خطأ غير متوقع.'));
 });
 
 // Vercel recognizes the exported Express application and runs it as a Function.
