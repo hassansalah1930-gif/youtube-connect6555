@@ -10,31 +10,81 @@
     <div class="stat-card"><div class="stat-icon"><i class="bi bi-collection-play"></i></div><div><strong><%= formatCount(counts.total) %></strong><span>إجمالي القنوات المعتمدة</span></div></div>
     <div class="stat-card"><div class="stat-icon"><i class="bi bi-youtube"></i></div><div><strong><%= formatCount(counts.youtube) %></strong><span>قنوات YouTube</span></div></div>
     <div class="stat-card"><div class="stat-icon"><i class="bi bi-tiktok"></i></div><div><strong><%= formatCount(counts.tiktok) %></strong><span>حسابات TikTok</span></div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="bi bi-facebook"></i></div><div><strong><%= formatCount(counts.facebook) %></strong><span>صفحات Facebook</span></div></div>
+  <div class="stat-card"><div class="stat-icon"><i class="bi bi-instagram text-danger"></i></div><div><strong><%= formatCount(counts.instagram || 0) %></strong><span>حسابات Instagram</span></div></div>
   </div>
   <div class="chips">
     <a class="chip <%= !platform && !category ? 'active' : '' %>" href="/">الكل</a>
     <a class="chip <%= platform === 'youtube' ? 'active' : '' %>" href="/?platform=youtube"><i class="bi bi-youtube"></i> YouTube</a>
     <a class="chip <%= platform === 'tiktok' ? 'active' : '' %>" href="/?platform=tiktok"><i class="bi bi-tiktok"></i> TikTok</a>
-    <% categories.forEach((item) => { %><a class="chip <%= category === item ? 'active' : '' %>" href="/?category=<%= encodeURIComponent(item) %><%= platform ? '&platform='+platform : '' %>"><%= item %></a><% }) %>
+    <a class="chip <%= platform === 'facebook' ? 'active' : '' %>" href="/?platform=facebook"><i class="bi bi-facebook"></i> Facebook </a>
+    <a class="chip <%= platform === 'instagram' ? 'active' : '' %>" href="/?platform=instagram"><i class="bi bi-instagram"></i> Instagram</a>
+    
   </div>
   <form class="filter-bar" action="/" method="get">
     <input type="hidden" name="q" value="<%= q %>">
-    <select class="form-select" name="platform" aria-label="المنصة"><option value="">كل المنصات</option><option value="youtube" <%= platform === 'youtube' ? 'selected' : '' %>>YouTube</option><option value="tiktok" <%= platform === 'tiktok' ? 'selected' : '' %>>TikTok</option></select>
+    <select class="form-select" name="platform" aria-label="المنصة"><option value="">كل المنصات</option><option value="youtube" <%= platform === 'youtube' ? 'selected' : '' %>>YouTube</option><option value="tiktok" <%= platform === 'tiktok' ? 'selected' : '' %>>TikTok</option>
+    <option value="facebook" <%= platform === 'facebook' ? 'selected' : '' %>>Facebook</option>
+        <option value="instagram" <%= platform === 'instagram' ? 'selected' : '' %>>Instagram</option></select>
     <select class="form-select" name="category" aria-label="المجال"><option value="">كل المجالات</option><% categories.forEach((item) => { %><option value="<%= item %>" <%= category === item ? 'selected' : '' %>><%= item %></option><% }) %></select>
     <button class="secondary-btn" type="submit">تطبيق التصفية</button>
     <% if (q || platform || category) { %><a class="login-link" href="/">مسح الفلاتر</a><% } %>
   </form>
   <% if (channels.length) { %>
-    <div class="channel-grid">
+    <%- include('partials/featured') %>
+
+  
+  <% if (typeof featuredCreators !== 'undefined' && featuredCreators && featuredCreators.length) { %>
+  <section class="home-creators">
+    <div class="home-creators-header">
+      <div>
+        <h2><i class="bi bi-person-badge-fill text-primary"></i> مبدعين مميزين <span class="badge">جديد</span></h2>
+        <p>تعرّف على صناع المحتوى النشطين على وصلة</p>
+      </div>
+      <a href="/creators" class="home-creators-link-all">كل المبدعين <i class="bi bi-arrow-left"></i></a>
+    </div>
+    <div class="home-creators-grid">
+      <% featuredCreators.forEach(function(c) { %>
+        <a class="creator-card-home" href="/creators/<%= c.username %>">
+          <div class="creator-avatar-home">
+            <% if (c.avatar_url) { %><img src="<%= c.avatar_url %>" alt="<%= c.name %>"><% } else { %><%= (c.name || 'م').charAt(0) %><% } %>
+          </div>
+          <h3 class="creator-name-home"><%= c.name %></h3>
+          <div class="creator-handle-home">@<%= c.username %></div>
+          <p class="creator-bio-home"><%= (c.bio || '').slice(0, 90) %></p>
+          <div class="creator-meta-home">
+            <span class="stat"><i class="bi bi-collection"></i> <%= c.channel_count %> قناة</span>
+            <% if (Number(c.featured_count) > 0) { %><span class="stat featured"><i class="bi bi-star-fill"></i> <%= c.featured_count %></span><% } %>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+
+<div class="channel-grid">
       <% channels.forEach((channel) => { const color = ['','banner-purple','banner-green','banner-orange','banner-pink','banner-dark'][channel.id % 6]; const avatar = ['','a-purple','a-green','a-orange','a-pink','a-dark'][channel.id % 6]; %>
         <article class="channel-card">
           <div class="banner <%= color %>"></div>
           <div class="card-body">
             <div class="avatar <%= avatar %>"><%= initial(channel.name) %></div>
             <h2 class="channel-title"><%= channel.name %></h2>
-            <div class="channel-meta"><span class="platform-tag"><i class="bi <%= channel.platform === 'youtube' ? 'bi-youtube' : 'bi-tiktok' %>"></i><%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %></span><span><%= formatCount(channel.followers) %> متابع</span></div>
+            <div class="channel-meta">
+      <span class="platform-tag">
+        <% if (channel.platform === 'youtube') { %>
+          <i class="bi bi-youtube text-danger"></i> YouTube
+        <% } else if (channel.platform === 'facebook') { %>
+          <i class="bi bi-facebook text-primary"></i> Facebook
+        <% } else if (channel.platform === 'instagram') { %>
+          <i class="bi bi-instagram text-danger"></i> Instagram
+        <% } else { %>
+          <i class="bi bi-tiktok"></i> TikTok
+        <% } %>
+      </span>
+      <span><%= formatCount(channel.followers) %> متابع</span>
+    </div>
             <p class="channel-desc"><%= channel.description %></p>
-            <div class="card-foot"><span class="topic"><%= channel.category %></span><a class="details-btn" href="/channels/<%= channel.id %>">عرض القناة <i class="bi bi-arrow-left"></i></a></div>
+            <div class="card-foot"><span class="topic"><%= channel.category %></span><a class="details-btn" href="/channels/<%= channel.id %>"><%= channel.platform === 'facebook' ? 'عرض الصفحة' : (channel.platform === 'instagram' ? 'عرض الحساب' : (channel.platform === 'tiktok' ? 'عرض الحساب' : 'عرض القناة')) %> <i class="bi bi-arrow-left"></i></a></div>
           </div>
         </article>
       <% }) %>
@@ -43,5 +93,21 @@
     <div class="empty-state"><i class="bi bi-collection-play"></i><h3>لا توجد قنوات مطابقة حتى الآن</h3><p>جرّب تغيير كلمات البحث أو إزالة بعض الفلاتر، أو أضف قناتك لتظهر بعد اعتمادها.</p><% if (user) { %><a class="btn-add" href="/channels/new">أضف قناتك</a><% } else { %><a class="btn-add" href="/register">أنشئ حسابًا وأضف قناتك</a><% } %></div>
   <% } %>
   <div class="side-note mt-4">ملاحظة: ظهور القناة في وصلة لا يعني ضمان الاشتراك أو المتابعة. يمكن للزائر الاطلاع على معلومات القناة ثم زيارة الحساب الأصلي واتخاذ قراره بنفسه.</div>
+
+  <!-- Pagination -->
+  <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+    <div class="pagination-container">
+      <% if (currentPage > 1) { %>
+        <a href="?page=<%= currentPage - 1 %><%= q ? '&q='+encodeURIComponent(q) : '' %><%= platform ? '&platform='+platform : '' %><%= category ? '&category='+encodeURIComponent(category) : '' %>" class="page-btn">السابق</a>
+      <% } %>
+      <% for(let i=1; i<=totalPages; i++) { %>
+        <a href="?page=<%= i %><%= q ? '&q='+encodeURIComponent(q) : '' %><%= platform ? '&platform='+platform : '' %><%= category ? '&category='+encodeURIComponent(category) : '' %>" class="page-btn <%= currentPage === i ? 'active' : '' %>"><%= i %></a>
+      <% } %>
+      <% if (currentPage < totalPages) { %>
+        <a href="?page=<%= currentPage + 1 %><%= q ? '&q='+encodeURIComponent(q) : '' %><%= platform ? '&platform='+platform : '' %><%= category ? '&category='+encodeURIComponent(category) : '' %>" class="page-btn">التالي</a>
+      <% } %>
+    </div>
+  <% } %>
+  
 </main></div>
 <%- include('partials/foot') %>

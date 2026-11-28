@@ -1,0 +1,50 @@
+<% if (typeof featuredChannels !== 'undefined' && featuredChannels.length > 0) { %>
+<div class="pf-section">
+  <div class="pf-header">
+    <div>
+      <h2 class="pf-title"><i class="bi bi-stars text-warning"></i> قنوات مميزة</h2>
+          </div>
+    <a href="/?sort=featured" class="pf-view-all">عرض الكل <i class="bi bi-arrow-left"></i></a>
+  </div>
+
+  <div class="pf-scroll-container">
+    <% featuredChannels.forEach(ch => { 
+       let pIcon = ch.platform === 'youtube' ? 'bi-youtube' : 
+                   ch.platform === 'tiktok' ? 'bi-tiktok' : 
+                   ch.platform === 'facebook' ? 'bi-facebook' : 'bi-instagram';
+       let pName = ch.platform === 'youtube' ? 'YouTube' : 
+                   ch.platform === 'tiktok' ? 'TikTok' : 
+                   ch.platform === 'facebook' ? 'Facebook' : 'Instagram';
+    %>
+      <a href="/channels/<%= ch.id %>" class="pf-card">
+        <!-- الغلاف العلوي -->
+        <div class="pf-banner pf-bg-<%= ch.platform %>">
+          <span class="pf-platform-badge"><i class="bi <%= pIcon %>"></i> <%= pName %></span>
+          <i class="bi bi-star-fill pf-star-icon"></i>
+        </div>
+        
+        <!-- الأفاتار البارز -->
+        <div class="pf-avatar-wrap">
+          <% if (ch.avatar_url) { %>
+            <img src="<%= ch.avatar_url %>" alt="<%= ch.name %>">
+          <% } else { %>
+            <div class="pf-avatar-letter"><%= ch.name.charAt(0) %></div>
+          <% } %>
+          <div class="pf-verified-badge"><i class="bi bi-patch-check-fill"></i></div>
+        </div>
+
+        <!-- محتوى الكارت -->
+        <div class="pf-body">
+          <h3 class="pf-name"><%= ch.name %></h3>
+          <span class="pf-category"><%= ch.category %></span>
+          
+          <div class="pf-footer">
+            <span class="pf-followers"><i class="bi bi-people-fill"></i> <%= ch.followers %> متابع</span>
+            <span class="pf-action"><i class="bi bi-arrow-up-left"></i> زيارة</span>
+          </div>
+        </div>
+      </a>
+    <% }); %>
+  </div>
+</div>
+<% } %>

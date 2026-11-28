@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/app.css" rel="stylesheet">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-icon"><i class="bi bi-play-fill"></i></span><span>وَصلة</span><small>WASLA</small></a>
+  <form class="search-wrap" action="/" method="get"><input type="search" name="q" placeholder="ابحث..." aria-label="بحث"><button type="submit" aria-label="بحث"><i class="bi bi-search"></i></button></form>
+  <div class="top-actions">
+    <a class="btn-add" href="/admin"><i class="bi bi-arrow-right"></i> رجوع للوحة</a>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <a class="side-item" href="/"><i class="bi bi-house-door"></i><span>الرئيسية</span></a>
+  <a class="side-item" href="/my-channels"><i class="bi bi-collection"></i><span>قنواتي</span></a>
+  <a class="side-item" href="/channels/new"><i class="bi bi-plus-circle"></i><span>إضافة قناة</span></a>
+  <div class="side-divider"></div>
+  <div class="side-caption">الإدارة</div>
+  <a class="side-item" href="/admin"><i class="bi bi-shield-check"></i><span>لوحة الإدارة</span></a>
+  <a class="side-item active" href="/admin/settings"><i class="bi bi-gear"></i><span>إعدادات الدفع</span></a>
+  <div class="side-copy">© 2026 WASLA</div>
+</aside>
+
+<div class="page-shell">
+<main class="admin-page">
+  <div class="page-head">
+    <div>
+      <h1><i class="bi bi-credit-card text-primary"></i> إعدادات الدفع</h1>
+      <p>أرقام الدفع التي ستظهر للعملاء عند اختيار «تمييز القناة»</p>
+    </div>
+    <a href="/admin" class="btn-mini"><i class="bi bi-arrow-right"></i> رجوع</a>
+  </div>
+
+  <% if (locals.flash && flash.message) { %>
+    <div class="alert alert-<%= flash.type || 'info' %> mb-4"><%= flash.message %></div>
+  <% } %>
+
+  <form method="post" action="/admin/settings" class="admin-section" style="padding:24px">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <h3 class="h6 mb-3 fw-bold"><i class="bi bi-phone text-danger"></i> المحافظ الإلكترونية</h3>
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <label class="form-label fw-bold">فودافون كاش</label>
+        <input type="text" name="payment_vodafone" class="form-control" value="<%= settings.payment_vodafone || '' %>" placeholder="01012345678" dir="ltr">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-bold">إنستاباي / InstaPay</label>
+        <input type="text" name="payment_instapay" class="form-control" value="<%= settings.payment_instapay || '' %>" placeholder="username@instapay" dir="ltr">
+      </div>
+    </div>
+
+    <h3 class="h6 mb-3 fw-bold"><i class="bi bi-bank text-primary"></i> الحساب البنكي</h3>
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <label class="form-label fw-bold">اسم البنك</label>
+        <input type="text" name="payment_bank_name" class="form-control" value="<%= settings.payment_bank_name || '' %>" placeholder="CIB">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold">رقم الحساب</label>
+        <input type="text" name="payment_bank_account" class="form-control" value="<%= settings.payment_bank_account || '' %>" dir="ltr">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold">IBAN</label>
+        <input type="text" name="payment_bank_iban" class="form-control" value="<%= settings.payment_bank_iban || '' %>" dir="ltr">
+      </div>
+    </div>
+
+    <h3 class="h6 mb-3 fw-bold"><i class="bi bi-cash-coin text-success"></i> السعر والملاحظات</h3>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <label class="form-label fw-bold">السعر</label>
+        <input type="number" name="payment_price" class="form-control" value="<%= settings.payment_price || '' %>" min="0" dir="ltr">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-bold">العملة</label>
+        <input type="text" name="payment_currency" class="form-control" value="<%= settings.payment_currency || 'ج.م' %>">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-bold">حالة الدفع</label>
+        <select name="payment_enabled" class="form-select">
+          <option value="true"  <%= settings.payment_enabled === 'true'  ? 'selected' : '' %>>مفعّل</option>
+          <option value="false" <%= settings.payment_enabled === 'false' ? 'selected' : '' %>>معطّل</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label fw-bold">ملاحظات للعميل</label>
+      <textarea name="payment_notes" class="form-control" rows="3" placeholder="تعليمات إضافية..."><%= settings.payment_notes || '' %></textarea>
+      <div class="form-text">تظهر أسفل أرقام الدفع في صفحة الدفع</div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> حفظ الإعدادات</button>
+      <a href="/admin" class="btn btn-outline-secondary">إلغاء</a>
+    </div>
+  </form>
+
+  <div class="alert alert-info mt-3">
+    <i class="bi bi-info-circle"></i>
+    الحقول الفارغة <strong>لن تظهر</strong> للعميل في صفحة الدفع.
+  </div>
+</main>
+</div>
+</body>
+</html>

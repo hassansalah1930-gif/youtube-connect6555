@@ -10,7 +10,7 @@
         <tbody><% channels.forEach((channel) => { %>
           <tr>
             <td><strong><%= channel.name %></strong><div class="text-secondary small"><%= formatCount(channel.followers) %> متابع</div></td>
-            <td><%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %></td>
+            <td><%= channel.platform === 'youtube' ? 'YouTube' : channel.platform === 'facebook' ? 'Facebook' : 'TikTok' %></td>
             <td><%= channel.category %></td>
             <td><span class="status status-<%= channel.status %>"><%= channel.status === 'pending' ? 'قيد المراجعة' : channel.status === 'approved' ? 'معتمدة' : 'مرفوضة' %></span></td>
             <td><%= channel.admin_note || '—' %></td>

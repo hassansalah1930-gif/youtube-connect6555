@@ -1,10 +1,76 @@
+# ===== Dependencies =====
 node_modules/
+
+# ===== Environment =====
 .env
 .env.*
 !.env.example
-.vercel/
-data/*.sqlite
-data/*.sqlite-shm
-data/*.sqlite-wal
-data/wasla-backup-*.sqlite
+
+# ===== Logs =====
+*.log
 npm-debug.log*
+
+# ===== Vercel =====
+.vercel/
+
+# ===== User uploads (لا ترفعها) =====
+public/uploads/
+
+# ===== Backups (كل الانواع) =====
+_backups/
+*.backup
+*.backup-*
+*.backup.*
+*.before-*
+*.wasla-backup
+**/*.backup
+**/*.backup-*
+
+# ===== Debug / Fix scripts =====
+fix-*.js
+diag-*.js
+check-*.js
+diagnose-*.js
+add-*.js
+test-*.js
+approve-*.js
+setup-*.js
+prep-*.js
+reset-*.js
+remove-*.js
+restore-*.js
+revert-*.js
+isolate-*.js
+inspect-*.js
+clean-*.js
+cleanup-*.js
+drop-*.js
+final-*.js
+bulletproof-*.js
+deep-*.js
+force-*.js
+premium-*.js
+patch-*.js
+make-*.js
+improve-*.js
+redesign-*.js
+update-*.js
+skip-*.js
+ultimate-*.js
+restore-*.js
+_*.js
+scripts/
+nodemon.json
+
+# ===== OS / Editor =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# ===== Local database files =====
+data/*.sqlite
+data/*.sqlite3
+data/*.db
+
+# ===== One-off scripts =====
+fix-wasla.ps1

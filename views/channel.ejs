@@ -1,6 +1,76 @@
-<%- include('partials/head', {title}) %>
-<%- include('partials/nav') %>
-<%- include('partials/sidebar') %>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="وصلة - دليل لاكتشاف قنوات صناع المحتوى والتعاون معهم.">
+  <title><%= channel.name %> | وصلة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/app.css?v=1795885693607" rel="stylesheet">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/" aria-label="وصلة - الرئيسية">
+    <span class="brand-icon"><i class="bi bi-play-fill"></i></span>
+    <span>وَصلة</span><small>WASLA</small>
+  </a>
+  <form class="search-wrap" action="/" method="get">
+    <input type="search" name="q" value="" placeholder="ابحث عن قناة أو مجال..." aria-label="ابحث عن قناة">
+    <button type="submit" aria-label="بحث"><i class="bi bi-search"></i></button>
+  </form>
+  <div class="top-actions">
+      <a class="btn-add" href="/channels/new"><i class="bi bi-plus-lg"></i> أضف قناتك</a>
+      <div class="dropdown">
+        <button class="user-menu" data-bs-toggle="dropdown" aria-expanded="false"><span class="user-avatar">م</span><span class="user-name">مدير المنصة</span><i class="bi bi-chevron-down"></i></button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+          <li><a class="dropdown-item" href="/creator/edit"><i class="bi bi-person-gear me-2"></i>صفحة المبدع</a></li>
+          <li><a class="dropdown-item" href="/my-channels"><i class="bi bi-collection me-2"></i>قنواتي</a></li>
+          <li><a class="dropdown-item" href="/admin"><i class="bi bi-shield-check me-2"></i>لوحة الإدارة</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><form method="post" action="/logout"><button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-left me-2"></i>تسجيل الخروج</button></form></li>
+        </ul>
+      </div>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <a class="side-item " href="/"><i class="bi bi-house-door"></i><span>الرئيسية</span></a>
+  <a class="side-item" href="/?platform=youtube"><i class="bi bi-youtube youtube-icon"></i><span>قنوات YouTube</span></a>
+  <a class="side-item" href="/?platform=tiktok"><i class="bi bi-tiktok"></i><span>حسابات TikTok</span></a>
+  <a class="side-item" href="/?platform=facebook"><i class="bi bi-facebook"></i><span>صفحات Facebook</span></a>
+  <a class="side-item" href="/?platform=instagram"><i class="bi bi-instagram"></i><span>حسابات Instagram</span></a>
+  <div class="side-divider"></div>
+  <div class="side-caption">مساحتك</div>
+  <a class="side-item " href="/my-channels"><i class="bi bi-collection"></i><span>قنواتي</span></a>
+  <a class="side-item " href="/channels/new"><i class="bi bi-plus-circle"></i><span>إضافة قناة</span></a>
+  <div class="side-divider"></div>
+  <div class="side-caption">الإدارة</div>
+  <a class="side-item " href="/admin"><i class="bi bi-shield-check"></i><span>لوحة الإدارة</span></a>
+  <div class="side-divider"></div>
+  <div class="side-note">وصلة دليل لاكتشاف صناع المحتوى والتواصل والتعاون بينهم.</div>
+  <div class="side-copy">© 2026 WASLA</div>
+</aside>
+
+<%
+const platformIcon = channel.platform === 'youtube' ? 'bi-youtube' :
+                     channel.platform === 'facebook' ? 'bi-facebook' :
+                     channel.platform === 'instagram' ? 'bi-instagram' : 'bi-tiktok';
+const platformName = channel.platform === 'youtube' ? 'YouTube' :
+                     channel.platform === 'facebook' ? 'Facebook' :
+                     channel.platform === 'instagram' ? 'Instagram' : 'TikTok';
+const platformNoun = channel.platform === 'youtube' ? 'القناة' :
+                     channel.platform === 'facebook' ? 'الصفحة' : 'الحساب';
+const visitText = channel.platform === 'youtube' ? 'زيارة القناة' :
+                  channel.platform === 'facebook' ? 'زيارة الصفحة' : 'زيارة الحساب';
+const discoverText = channel.platform === 'youtube' ? 'اكتشف القناة الأصلية' :
+                     channel.platform === 'facebook' ? 'اكتشف الصفحة الأصلية' : 'اكتشف الحساب الأصلية';
+%>
 
 <div class="page-shell">
 <main class="wasla-detail">
@@ -12,7 +82,7 @@
         </a>
         <span class="wd-status">
             <i class="bi bi-patch-check-fill"></i>
-            قناة معتمدة
+            <%= platformNoun %> معتمدة
         </span>
     </div>
 
@@ -24,8 +94,8 @@
             <div class="wd-cover-grid"></div>
 
             <div class="wd-cover-platform">
-                <i class="bi <%= channel.platform === 'youtube' ? 'bi-youtube' : 'bi-tiktok' %>"></i>
-                <%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %>
+                <i class="bi <%= platformIcon %>"></i>
+                <%= platformName %>
             </div>
 
             <div class="wd-cover-title">
@@ -37,9 +107,13 @@
         <div class="wd-profile">
 
             <div class="wd-avatar">
-                <span><%= initial(channel.name) %></span>
-                <i class="bi <%= channel.platform === 'youtube' ? 'bi-youtube' : 'bi-tiktok' %>"></i>
-            </div>
+        <% if (channel.avatar_url) { %>
+          <img src="<%= channel.avatar_url %>" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+        <% } else { %>
+          <span><%= channel.name.charAt(0) %></span>
+        <% } %>
+        <i class="bi <%= platformIcon %>"></i>
+      </div>
 
             <div class="wd-profile-info">
                 <div class="wd-name-row">
@@ -51,10 +125,10 @@
                     <span>
                         <i class="bi bi-person-circle"></i>
                         أضيفت بواسطة
-                        <strong><%= channel.owner_name || 'صانع محتوى' %></strong>
+                        <strong><%= channel.user_name || 'مستخدم' %></strong>
                     </span>
                     <span class="wd-separator">•</span>
-                    <span><%= formatCount(channel.followers) %> متابع</span>
+                    <span><%= formatCount ? formatCount(channel.followers) : channel.followers %> متابع</span>
                 </div>
 
                 <div class="wd-tags">
@@ -63,8 +137,8 @@
                         <%= channel.category %>
                     </span>
                     <span class="wd-tag">
-                        <i class="bi bi-play-btn"></i>
-                        <%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %>
+                        <i class="bi <%= platformIcon %>"></i>
+                        <%= platformName %>
                     </span>
                     <span class="wd-tag wd-tag-approved">
                         <i class="bi bi-shield-check"></i>
@@ -78,9 +152,7 @@
                    target="_blank"
                    rel="noopener noreferrer nofollow"
                    class="wd-primary-btn">
-                    <i class="bi bi-box-arrow-up-left"></i>
-                    زيارة القناة
-                </a>
+                    <i class="bi bi-box-arrow-up-left"></i><%= visitText %></a>
                 <small>سيتم فتح الرابط الأصلي</small>
             </div>
 
@@ -95,16 +167,16 @@
                     <i class="bi bi-card-text"></i>
                 </div>
                 <div>
-                    <h2>نبذة عن القناة</h2>
-                    <p>تعرف على المحتوى الذي يقدمه صاحب القناة</p>
+                    <h2>نبذة عن <%= platformNoun %></h2>
+                    <p>تعرف على المحتوى الذي يقدمه صاحب <%= platformNoun %></p>
                 </div>
             </div>
 
-            <p class="wd-description"><%= channel.description || 'لم تتم إضافة وصف لهذه القناة بعد.' %></p>
+            <p class="wd-description"><%= channel.description %></p>
 
             <div class="wd-divider"></div>
 
-            <h3 class="wd-facts-heading">معلومات القناة</h3>
+            <h3 class="wd-facts-heading">معلومات <%= platformNoun %></h3>
 
             <div class="wd-facts">
 
@@ -114,7 +186,7 @@
                     </div>
                     <div>
                         <small>عدد المتابعين</small>
-                        <strong><%= formatCount(channel.followers) %></strong>
+                        <strong><%= formatCount ? formatCount(channel.followers) : channel.followers %></strong>
                     </div>
                 </div>
 
@@ -130,11 +202,11 @@
 
                 <div class="wd-fact">
                     <div class="wd-fact-icon">
-                        <i class="bi bi-play-btn"></i>
+                        <i class="bi <%= platformIcon %>"></i>
                     </div>
                     <div>
                         <small>المنصة</small>
-                        <strong><%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %></strong>
+                        <strong><%= platformName %></strong>
                     </div>
                 </div>
 
@@ -143,7 +215,7 @@
                         <i class="bi bi-patch-check"></i>
                     </div>
                     <div>
-                        <small>حالة القناة</small>
+                        <small>حالة <%= platformNoun %></small>
                         <strong class="wd-green">معتمدة من الإدارة</strong>
                     </div>
                 </div>
@@ -157,25 +229,34 @@
                 <span class="wd-small-label">هل أعجبك المحتوى؟</span>
 
                 <div class="wd-platform-icon">
-                    <i class="bi <%= channel.platform === 'youtube' ? 'bi-youtube' : 'bi-tiktok' %>"></i>
+                    <i class="bi <%= platformIcon %>"></i>
                 </div>
 
-                <h2>اكتشف القناة الأصلية</h2>
+                <h2><%= discoverText %></h2>
 
                 <p>
-                    انتقل إلى حساب صاحب القناة وشاهد المحتوى مباشرة
-                    على <%= channel.platform === 'youtube' ? 'YouTube' : 'TikTok' %>.
+                    انتقل إلى <%= platformNoun %> وشاهد المحتوى مباشرة
+                    على <%= platformName %>.
                 </p>
 
                 <a href="<%= channel.url %>"
                    target="_blank"
                    rel="noopener noreferrer nofollow"
-                   class="wd-primary-btn wd-full-btn">
-                    زيارة القناة
-                    <i class="bi bi-arrow-up-left"></i>
+                   class="wd-primary-btn wd-full-btn"><%= visitText %><i class="bi bi-arrow-up-left"></i>
                 </a>
 
-                <div class="wd-security">
+                
+        
+        <div class="share-buttons mt-3 text-center">
+          <small class="text-muted d-block mb-2">شارك القناة:</small>
+          <div class="d-flex gap-2 justify-content-center">
+            <a href="https://wa.me/?text=اكتشف هذا الحساب على وصلة: <%= encodeURIComponent(channel.name) %> http://localhost:3000/channels/<%= channel.id %>" target="_blank" class="btn btn-sm btn-success"><i class="bi bi-whatsapp"></i></a>
+            <a href="https://twitter.com/intent/tweet?text=اكتشف هذا الحساب على وصلة: <%= encodeURIComponent(channel.name) %>&url=http://localhost:3000/channels/<%= channel.id %>" target="_blank" class="btn btn-sm btn-dark"><i class="bi bi-twitter-x"></i></a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=http://localhost:3000/channels/<%= channel.id %>" target="_blank" class="btn btn-sm btn-primary"><i class="bi bi-facebook"></i></a>
+          </div>
+        </div>
+      
+<div class="wd-security">
                     <i class="bi bi-shield-lock-fill"></i>
                     <span>ستنتقل إلى الرابط الأصلي. لا تشارك بيانات تسجيل الدخول مع أي شخص.</span>
                 </div>
@@ -185,14 +266,23 @@
                 <i class="bi bi-info-circle"></i>
                 <div>
                     <strong>ملاحظة</strong>
-                    <p>أعداد المتابعين والوصف بيانات معلنة من مالك القناة وقد تتغير بمرور الوقت.</p>
+                    <p>أعداد المتابعين والوصف بيانات معلنة من مالك <%= platformNoun %> وقد تتغير بمرور الوقت.</p>
                 </div>
             </section>
 
         </aside>
     </div>
 
+
+  <div class="text-center my-4">
+    <a href="/creators/<%= (channel && channel.owner_username) || (channel && channel.user_id ? "u-" + channel.user_id : "") %>" class="btn btn-outline-primary">
+      <i class="bi bi-person-circle"></i> صفحة المبدع
+    </a>
+  </div>
 </main>
 </div>
 
-<%- include('partials/foot') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js?v=1795885693607"></script>
+</body>
+</html>

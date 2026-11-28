@@ -1,21 +1,76 @@
-<%- include('partials/head', {title}) %>
+﻿<%- include('partials/head', {title}) %>
 <%- include('partials/nav') %>
 <%- include('partials/sidebar') %>
 <div class="page-shell"><main>
-  <div class="page-head"><div><h1>إضافة قناة جديدة</h1><p>أدخل معلومات القناة بدقة. لن تظهر للعامة إلا بعد مراجعة الإدارة والموافقة عليها.</p></div></div>
+  <div class="page-head"><div><h1 id="wasla-page-title">إضافة قناة جديدة</h1><p id="wasla-page-desc">أدخل معلومات القناة بدقة. لن تظهر للعامة إلا بعد مراجعة الإدارة والموافقة عليها.</p></div></div>
   <div class="form-card">
-    <form method="post" action="/channels/new">
+    <form method="post" action="/channels/new" enctype="multipart/form-data">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <div class="mb-3"><label class="form-label">المنصة</label><select class="form-select" name="platform" required><option value="">اختر المنصة</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option></select></div>
-      <div class="mb-3"><label class="form-label">اسم القناة أو الحساب</label><input class="form-control" name="name" maxlength="80" required placeholder="مثال: عالم التقنية"></div>
-      <div class="mb-3"><label class="form-label">رابط القناة أو الحساب</label><input class="form-control" type="url" name="url" maxlength="300" required placeholder="https://www.youtube.com/@channel"><div class="form-text">يجب أن يكون الرابط مباشرًا ويبدأ بـ https:// ومن نطاق YouTube أو TikTok.</div></div>
+      <div class="mb-3"><label class="form-label">المنصة</label><select class="form-select" name="platform" required>
+            <option value="youtube">YouTube</option>
+            <option value="tiktok">TikTok</option>
+            <option value="facebook">Facebook</option>
+            <option value="instagram">Instagram</option>
+                    </select></div>
+      <div class="mb-3"><label class="form-label" id="wasla-name-label">اسم القناة أو الحساب</label><input class="form-control" name="name" maxlength="80" required placeholder="مثال: عالم التقنية"></div>
+      <div class="mb-3"><label class="form-label" id="wasla-url-label">رابط القناة أو الحساب</label><input class="form-control" type="url" name="url" maxlength="300" required placeholder="https://www.youtube.com/@channel"><div class="form-text">يجب أن يكون الرابط مباشرًا ويبدأ بـ https:// ومن نطاق YouTube أو TikTok أو Facebook.</div></div>
       <div class="row g-3">
         <div class="col-md-6"><label class="form-label">عدد المتابعين</label><input class="form-control" type="number" name="followers" min="0" max="1000000000" value="0"></div>
         <div class="col-md-6"><label class="form-label">مجال المحتوى</label><select class="form-select" name="category" required><option value="">اختر المجال</option><% categories.forEach((item) => { %><option value="<%= item %>"><%= item %></option><% }) %></select></div>
       </div>
       <div class="mt-3 mb-4"><label class="form-label">وصف مختصر للقناة</label><textarea class="form-control" name="description" rows="4" minlength="12" maxlength="500" required placeholder="اكتب نبذة واضحة عن نوع المحتوى الذي تقدمه..."></textarea><div class="form-text">من 12 إلى 500 حرف.</div></div>
-      <div class="d-flex gap-2 flex-wrap"><button class="primary-btn" type="submit"><i class="bi bi-send"></i> إرسال للمراجعة</button><a class="secondary-btn" href="/my-channels">إلغاء</a></div>
+      
+      <div class="card bg-light border-0 mb-4 mt-3">
+        <div class="card-body">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="wants_featured" id="wants_featured" value="true" style="width: 3em; height: 1.5em;">
+            <label class="form-check-label fw-bold fs-5 ms-2" for="wants_featured">
+              <i class="bi bi-stars text-warning"></i> تمييز القناة (خدمة مدفوعة)
+            </label>
+          </div>
+          <small class="text-muted d-block mt-2">ستظهر قناتك في قسم "القنوات المميزة" بالصفحة الرئيسية. سيتم تحويلك لصفحة الدفع بعد الإضافة.</small>
+        </div>
+      </div>
+    
+<div class="d-flex gap-2 flex-wrap"><button class="primary-btn" type="submit"><i class="bi bi-send"></i> إرسال للمراجعة</button><a class="secondary-btn" href="/my-channels">إلغاء</a></div>
     </form>
   </div>
 </main></div>
 <%- include('partials/foot') %>
+
+
+<!-- wasla-dynamic-form -->
+<script>
+(function () {
+  var data = {
+    youtube:  { noun: 'قناة',  nameEx: 'مثال: عالم التقنية',  urlEx: 'https://www.youtube.com/@channel', help: 'من نطاق YouTube' },
+    tiktok:   { noun: 'حساب',  nameEx: 'مثال: tech_user',     urlEx: 'https://www.tiktok.com/@user',    help: 'من نطاق TikTok' },
+    facebook: { noun: 'صفحة', nameEx: 'مثال: صفحة التقنية', urlEx: 'https://www.facebook.com/page', help: 'من نطاق Facebook' },
+    instagram: { noun: 'حساب إنستقرام', nameEx: 'مثال: tech_insta', urlEx: 'https://www.instagram.com/username', help: 'من نطاق Instagram' }
+  };
+  var sel = document.querySelector('select[name="platform"]');
+  if (!sel) { return; }
+
+  function update() {
+    var d = data[sel.value] || data.youtube;
+    var t = document.getElementById('wasla-page-title');
+    var desc = document.getElementById('wasla-page-desc');
+    var nl = document.getElementById('wasla-name-label');
+    var ul = document.getElementById('wasla-url-label');
+    var ni = document.querySelector('input[name="name"]');
+    var ui = document.querySelector('input[name="url"]');
+    var uh = ui ? ui.parentElement.querySelector('.form-text') : null;
+    if (t) t.textContent = 'إضافة ' + d.noun + ' جديدة';
+    if (desc) desc.textContent = 'أدخل معلومات ' + d.noun + ' بدقة. لن تظهر للعامة إلا بعد مراجعة الإدارة والموافقة عليها.';
+    if (nl) nl.textContent = 'اسم ' + d.noun;
+    if (ul) ul.textContent = 'رابط ' + d.noun;
+    if (ni) ni.placeholder = d.nameEx;
+    if (ui) ui.placeholder = d.urlEx;
+    if (uh) uh.textContent = 'يجب أن يكون الرابط مباشرًا ويبدأ بـ https:// ومن ' + d.help + '.';
+  }
+
+  sel.addEventListener('change', update);
+  update();
+})();
+</script>
+

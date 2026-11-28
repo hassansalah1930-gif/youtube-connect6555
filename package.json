@@ -15,6 +15,7 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
     "better-sqlite3": "^13.2.0",
+    "bootstrap-icons": "^1.11.3",
     "connect-pg-simple": "^10.0.0",
     "dotenv": "^16.6.1",
     "ejs": "^3.1.10",
@@ -22,6 +23,7 @@
     "express-rate-limit": "^8.1.0",
     "express-session": "^1.18.2",
     "helmet": "^8.1.0",
+    "multer": "^2.5.0",
     "pg": "^8.16.3"
   },
   "allowScripts": {
