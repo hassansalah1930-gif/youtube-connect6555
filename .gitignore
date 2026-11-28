@@ -86,3 +86,15 @@ fix-*.js
 create-*.js
 enable-*.js
 .env.neon-test
+
+# Local secrets & artifacts
+admin-password.txt
+server.js.bak
+server.js.corrupted
+server.js.pre-blob-fix
+migrate-neon.js
+check-*.js
+fix-*.js
+create-*.js
+enable-*.js
+.env.neon-test
