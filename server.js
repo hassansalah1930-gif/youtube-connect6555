@@ -94,7 +94,7 @@ class SQLiteSessionStore extends session.Store {
 async function initializeSqlite() {
   const Database = require('better-sqlite3');
   const dataDir = path.join(__dirname, 'data');
-    fs.mkdirSync(dataDir, { recursive: true });
+    if (!process.env.VERCEL && !fs.existsSync(dataDir)) if (!process.env.VERCEL && !fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
   sqliteDatabase = new Database(path.join(dataDir, 'wasla.sqlite'));
   sqliteDatabase.pragma('journal_mode = WAL');
   sqliteDatabase.pragma('foreign_keys = ON');
