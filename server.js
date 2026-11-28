@@ -14,7 +14,7 @@ const app = express();
 const multer = require('multer');
 const uploadDir = path.join(__dirname, 'public', 'uploads', 'avatars');
 if (!process.env.VERCEL && !fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-const storage = multer.diskStorage({
+const storage = process.env.VERCEL ? multer.memoryStorage() : multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadDir),
   filename: (req, file, cb) => cb(null, Date.now() + '-' + Math.round(Math.random() * 1E9) + path.extname(file.originalname))
 });
@@ -711,7 +711,14 @@ app.post('/channels/pay/:id', requireAuth, upload.single('payment_proof'), async
       return res.redirect('/channels/pay/' + id);
     }
 
-    const proofUrl = '/uploads/avatars/' + req.file.filename;
+    let proofUrl;
+if (process.env.VERCEL) {
+  const { put } = require('@vercel/blob');
+  const _proofBlob = await put(`avatars/${Date.now()}-${req.file.originalname}`, req.file.buffer, { access: 'public' });
+  proofUrl = _proofBlob.url;
+} else {
+  proofUrl = '/uploads/avatars/' + req.file.filename;
+}
     await db.run(
       "UPDATE channels SET payment_proof=?, status='pending' WHERE id=? AND user_id=?",
       [proofUrl, id, req.session.userId]
@@ -778,7 +785,17 @@ app.post('/channels/new', requireAuth, upload.fields([{ name: 'avatar', maxCount
       return res.redirect('/channels/new');
     }
 
-    const avatarUrl = req.files && req.files['avatar'] ? '/uploads/avatars/' + req.files['avatar'][0].filename : null;
+    let avatarUrl = null;
+if (req.files && req.files['avatar']) {
+  const _avatarFile = req.files['avatar'][0];
+  if (process.env.VERCEL) {
+    const { put } = require('@vercel/blob');
+    const _avatarBlob = await put(`avatars/${Date.now()}-${_avatarFile.originalname}`, _avatarFile.buffer, { access: 'public' });
+    avatarUrl = _avatarBlob.url;
+  } else {
+    avatarUrl = '/uploads/avatars/' + _avatarFile.filename;
+  }
+}
 
     const result = await db.get(
       "INSERT INTO channels (user_id, platform, name, url, followers, category, description, avatar_url, wants_featured, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending') RETURNING id",
