@@ -1094,32 +1094,27 @@ app.get('/creators', async (req, res) => {
 
 
 // ============================================================
-// Proxy route for private Vercel Blob files
-// Serves blobs from a private store — required because private
-// blobs cannot be accessed via direct URL in the browser.
+// Proxy for private Vercel Blob files (Express 5 compatible)
+// Express 5 requires named wildcards: *splat (not *)
 // ============================================================
-app.get('/blob-proxy/*', async (req, res) => {
+app.get('/blob-proxy/*splat', async (req, res) => {
   if (!process.env.VERCEL) return res.status(404).send('Not found');
   try {
     const { get } = require('@vercel/blob');
-    const pathname = req.params[0];
+    const pathname = (req.params.splat || []).join('/');
     if (!pathname) return res.status(400).send('Missing path');
 
-    const blob = await get(pathname, { access: 'private' });
-    if (!blob) return res.status(404).send('Not found');
+    const result = await get(pathname, { access: 'private' });
+    if (!result || !result.stream) return res.status(404).send('Not found');
 
-    res.setHeader('Content-Type', blob.contentType || 'application/octet-stream');
+    res.setHeader('Content-Type', (result.blob && result.blob.contentType) || 'application/octet-stream');
     res.setHeader('Cache-Control', 'private, max-age=3600');
 
     const { Readable } = require('stream');
-    if (blob.stream && typeof blob.stream.pipe === 'function') {
-      blob.stream.pipe(res);
-    } else {
-      Readable.fromWeb(blob.stream).pipe(res);
-    }
+    Readable.fromWeb(result.stream).pipe(res);
   } catch (e) {
     console.error('Blob proxy error:', e.message);
-    res.status(500).send('Error fetching file');
+    if (!res.headersSent) res.status(500).send('Error fetching file');
   }
 });
 app.use((req, res) => res.status(404).render('404', { title: 'الصفحة غير موجودة | وصلة' }));
