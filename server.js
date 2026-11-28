@@ -714,8 +714,8 @@ app.post('/channels/pay/:id', requireAuth, upload.single('payment_proof'), async
     let proofUrl;
 if (process.env.VERCEL) {
   const { put } = require('@vercel/blob');
-  const _proofBlob = await put(`avatars/${Date.now()}-${req.file.originalname}`, req.file.buffer, { access: 'public' });
-  proofUrl = _proofBlob.url;
+  const _proofBlob = await put(`avatars/${Date.now()}-${req.file.originalname}`, req.file.buffer, { access: 'private' });
+  proofUrl = '/blob-proxy/' + _proofBlob.pathname;
 } else {
   proofUrl = '/uploads/avatars/' + req.file.filename;
 }
@@ -790,8 +790,8 @@ if (req.files && req.files['avatar']) {
   const _avatarFile = req.files['avatar'][0];
   if (process.env.VERCEL) {
     const { put } = require('@vercel/blob');
-    const _avatarBlob = await put(`avatars/${Date.now()}-${_avatarFile.originalname}`, _avatarFile.buffer, { access: 'public' });
-    avatarUrl = _avatarBlob.url;
+    const _avatarBlob = await put(`avatars/${Date.now()}-${_avatarFile.originalname}`, _avatarFile.buffer, { access: 'private' });
+    avatarUrl = '/blob-proxy/' + _avatarBlob.pathname;
   } else {
     avatarUrl = '/uploads/avatars/' + _avatarFile.filename;
   }
@@ -1093,6 +1093,35 @@ app.get('/creators', async (req, res) => {
 // === /All creators ===
 
 
+// ============================================================
+// Proxy route for private Vercel Blob files
+// Serves blobs from a private store — required because private
+// blobs cannot be accessed via direct URL in the browser.
+// ============================================================
+app.get('/blob-proxy/*', async (req, res) => {
+  if (!process.env.VERCEL) return res.status(404).send('Not found');
+  try {
+    const { get } = require('@vercel/blob');
+    const pathname = req.params[0];
+    if (!pathname) return res.status(400).send('Missing path');
+
+    const blob = await get(pathname, { access: 'private' });
+    if (!blob) return res.status(404).send('Not found');
+
+    res.setHeader('Content-Type', blob.contentType || 'application/octet-stream');
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+
+    const { Readable } = require('stream');
+    if (blob.stream && typeof blob.stream.pipe === 'function') {
+      blob.stream.pipe(res);
+    } else {
+      Readable.fromWeb(blob.stream).pipe(res);
+    }
+  } catch (e) {
+    console.error('Blob proxy error:', e.message);
+    res.status(500).send('Error fetching file');
+  }
+});
 app.use((req, res) => res.status(404).render('404', { title: 'الصفحة غير موجودة | وصلة' }));
 
 app.use('/api', (error, req, res, next) => {
