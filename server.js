@@ -1,28 +1,136 @@
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 require('dotenv').config();
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const fs = require('fs');
 
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const path = require('path');
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const crypto = require('crypto');
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const { promisify } = require('util');
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const express = require('express');
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const session = require('express-session');
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const helmet = require('helmet');
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const { rateLimit } = require('express-rate-limit');
 
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const app = express();
 
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const multer = require('multer');
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const uploadDir = path.join(__dirname, 'public', 'uploads', 'avatars');
 if (!process.env.VERCEL && !fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const storage = process.env.VERCEL ? multer.memoryStorage() : multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadDir),
   filename: (req, file, cb) => cb(null, Date.now() + '-' + Math.round(Math.random() * 1E9) + path.extname(file.originalname))
 });
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const upload = multer({ storage: storage, limits: { fileSize: 2 * 1024 * 1024 } });
 
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const PORT = Number(process.env.PORT || 3000);
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const isProduction = process.env.NODE_ENV === 'production';
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const isVercel = process.env.VERCEL === '1';
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const usePostgres = Boolean(process.env.DATABASE_URL);
 
 if ((isProduction || isVercel) && !usePostgres) {
@@ -35,15 +143,57 @@ if (isProduction && (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.l
   throw new Error('In production, set ADMIN_PASSWORD to a unique password of at least 12 characters.');
 }
 
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const scryptAsync = promisify(crypto.scrypt);
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const categories = ['تعليم', 'ألعاب', 'طبخ', 'سفر', 'ترفيه', 'جمال وأزياء', 'رياضة', 'أعمال', 'أخرى'];
 
 // The application supports both local SQLite development and Neon PostgreSQL production.
 // All route handlers use this async database interface so the UI/business flow stays identical.
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 let db;
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 let sessionStore;
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 let schemaReady;
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 let sqliteDatabase = null;
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 let pgPool = null;
 
 function toPostgresPlaceholders(sql) {
@@ -340,6 +490,12 @@ app.use((req, res, next) => {
   next();
 });
 
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason && reason.message ? reason.message : String(reason));
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UNCAUGHT EXCEPTION]', err && err.message ? err.message : String(err));
+});
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false, message: 'محاولات كثيرة. حاول مرة أخرى بعد قليل.' });
 function setFlash(req, type, message) { req.session.flash = { type, message }; }
 function requireAuth(req, res, next) {
